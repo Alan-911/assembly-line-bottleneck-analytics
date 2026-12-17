@@ -1,0 +1,77 @@
+{
+  "design": "train days 0-44, test days 45-89; z=1.645 (95% cycle service level)",
+  "out_of_sample": {
+    "shortage_hours_current": 100.20666666666668,
+    "shortage_hours_recommended": 37.59333333333333,
+    "shortage_change_pct": -0.6248419932140244,
+    "stockout_days_current": 48,
+    "stockout_days_recommended": 24,
+    "avg_inventory_usd_current": 1494471.6666666667,
+    "avg_inventory_usd_recommended": 2339712.6311111115,
+    "inventory_change_pct": 0.5655784470840496
+  },
+  "in_sample_full_90_days": {
+    "shortage_hours_current": 185.66333333333333,
+    "shortage_hours_recommended": 8.881666666666666,
+    "shortage_change_pct": -0.9521625163826999,
+    "inventory_change_pct": 0.7052050079549671
+  },
+  "service_level_sweep": [
+    {
+      "z": 0.0,
+      "service_level": 0.5,
+      "shortage_h": 79.97000000000001,
+      "shortage_change_pct": -0.20194930477014167,
+      "avg_inventory_usd": 1853830.8822222222,
+      "inventory_change_pct": 0.24045903550455763
+    },
+    {
+      "z": 0.5,
+      "service_level": 0.691,
+      "shortage_h": 72.51833333333335,
+      "shortage_change_pct": -0.27631228793826096,
+      "avg_inventory_usd": 1986535.5266666666,
+      "inventory_change_pct": 0.32925606485235015
+    },
+    {
+      "z": 0.84,
+      "service_level": 0.8,
+      "shortage_h": 55.77666666666666,
+      "shortage_change_pct": -0.44338367374093557,
+      "avg_inventory_usd": 2064773.477777778,
+      "inventory_change_pct": 0.3816076435782397
+    },
+    {
+      "z": 1.28,
+      "service_level": 0.9,
+      "shortage_h": 52.143333333333324,
+      "shortage_change_pct": -0.4796420730490321,
+      "avg_inventory_usd": 2215798.3888888885,
+      "inventory_change_pct": 0.4826633641245937
+    },
+    {
+      "z": 1.645,
+      "service_level": 0.95,
+      "shortage_h": 37.59333333333333,
+      "shortage_change_pct": -0.6248419932140244,
+      "avg_inventory_usd": 2339712.6311111115,
+      "inventory_change_pct": 0.5655784470840496
+    },
+    {
+      "z": 2.05,
+      "service_level": 0.98,
+      "shortage_h": 28.111666666666668,
+      "shortage_change_pct": -0.7194631095735481,
+      "avg_inventory_usd": 2476908.422222222,
+      "inventory_change_pct": 0.6573806499435512
+    },
+    {
+      "z": 2.33,
+      "service_level": 0.99,
+      "shortage_h": 28.078333333333333,
+      "shortage_change_pct": -0.71979575543876,
+      "avg_inventory_usd": 2629204.622222222,
+      "inventory_change_pct": 0.7592870315745175
+    }
+  ]
+}

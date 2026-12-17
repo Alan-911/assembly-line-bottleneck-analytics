@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly line bottleneck dashboard</title>
+<meta name="claude:search" content="An interactive operations dashboard for a simulated 8-station hardware assembly line covering 50,000+ unit builds. It shows which stations cause line delay, hourly cycle-time control charts, a Pareto of defect causes, first-pass yield by shift, supplier lead-time slip and a reorder-point alert table. Black-and-white layout with a mint headline panel, like an operations scorecard or manufacturing analytics report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#111111,#f2f2f2);--ink2:light-dark(#5c5c5c,#a3a3a3);
+  --line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#161616);
+  --mint:light-dark(#b8f5d0,#0f2b1d);--mintink:light-dark(#0b3d22,#b8f5d0);
+  --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);
+  --good:#0aac23;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,52px);letter-spacing:-.01em}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:6px}
+h3{font-size:18px;margin-bottom:8px}
+p{margin:0 0 10px;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px);border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--ink2);margin-bottom:20px}
+.small{font-size:13px;color:var(--ink2)}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:8px}
+nav a:hover,nav a:focus-visible{background:var(--soft)}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-bottom:1px solid var(--line)}
+.field{background:var(--mint);color:var(--mintink);padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.field .big{font:700 clamp(72px,11vw,148px)/.9 "Space Grotesk",sans-serif;letter-spacing:-.03em;margin:18px 0 6px}
+.field p{color:var(--mintink)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin-top:28px}
+.figs b{display:block;font:700 30px/1.1 "Space Grotesk",sans-serif}
+.figs span{font-size:13px}
+.heroChart{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+/* stacked bars */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin:6px 0 14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.brow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;margin:7px 0}
+.brow .lab{font-size:14px;line-height:1.2}
+.brow .lab small{display:block;color:var(--ink2);font-size:13px}
+.track{display:flex;gap:2px;height:26px}
+.seg{height:100%;border-radius:0}
+.track .seg:first-child{border-radius:4px 0 0 4px}.track .seg:last-child{border-radius:0 4px 4px 0}.track .seg:only-child{border-radius:4px}
+.brow .val{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.top .lab{font-weight:600}
+/* controls */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chips button{font:500 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button:focus-visible,nav a:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+/* charts */
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--ink2);font:12px Inter,sans-serif}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.stat{border-top:2px solid var(--ink);padding-top:10px;margin-bottom:18px}
+.stat b{font:700 28px/1.1 "Space Grotesk",sans-serif;display:block}
+#tip{position:fixed;pointer-events:none;z-index:9;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:260px;opacity:0;transition:opacity .1s}
+@media(prefers-reduced-motion:reduce){#tip{transition:none}}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-weight:600;text-align:left;color:var(--ink2);font-size:13px;border-bottom:1px solid var(--ink);padding:8px 8px 6px}
+td{border-bottom:1px solid var(--line);padding:8px}
+td.n,th.n{text-align:right}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:12px;white-space:nowrap;color:#111}
+.p-crit{background:var(--crit);color:#fff}.p-reorder{background:var(--serious)}.p-watch{background:var(--warn)}.p-ok{background:var(--good);color:#fff}
+.hl{background:var(--mint);color:var(--mintink)}
+/* pareto */
+.prow{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 4em 5em;gap:10px;align-items:center;margin:5px 0;font-size:14px}
+.pbar{height:20px;border-radius:0 4px 4px 0;background:var(--ink)}
+.prow.cB .pbar,.prow.cC .pbar{background:var(--ink2);opacity:.55}
+.prow .n,.prow .c{text-align:right;font-variant-numeric:tabular-nums}
+.prow .c{color:var(--ink2)}
+.cut{border-top:2px dashed var(--ink2);margin:8px 0;font-size:13px;color:var(--ink2);padding-top:4px}
+/* dot plot */
+.drow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 6em;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.dtrack{position:relative;height:24px;border-left:1px solid var(--line)}
+.dtrack .w{position:absolute;top:11px;height:2px;background:var(--ink2)}
+.dtrack .q,.dtrack .a{position:absolute;top:4px;width:16px;height:16px;border-radius:50%;margin-left:-8px}
+.dtrack .q{border:2px solid var(--ink);background:var(--bg)}
+.dtrack .a{background:var(--s2);box-shadow:0 0 0 2px var(--bg)}
+.drow .val{text-align:right;font-variant-numeric:tabular-nums}
+/* what-if */
+.wrow{display:grid;grid-template-columns:6em minmax(0,1fr);gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.wbars div{height:14px;border-radius:0 4px 4px 0;margin:2px 0;font-size:12px}
+.wrow.pick{background:var(--soft);border-radius:6px;padding:4px 6px;margin-inline:-6px}
+.cols{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line)}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:1px}
+.cols span{display:block;border-radius:2px 2px 0 0}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+code,pre{font-size:13px}pre{background:var(--soft);padding:12px;border-radius:6px;overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}
+ .brow{grid-template-columns:minmax(0,1fr) 6.5em}.brow .track{grid-column:1/-1;grid-row:2}.prow{grid-template-columns:minmax(0,1fr) 3.5em 4.5em}.prow .pbar{grid-column:1/-1;grid-row:2}.drow{grid-template-columns:minmax(0,1fr) 5em}.drow .dtrack{grid-column:1/-1;grid-row:2}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="hero">
+  <div class="field">
+    <div class="small" style="color:inherit">Assembly line &amp; supply chain bottleneck analytics</div>
+    <h1 id="headline">Two stations cause most of the line delay</h1>
+    <div class="big" id="bigShare">–</div>
+    <p id="bigNote">of all line-delay hours come from the two worst stations.</p>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div class="heroChart">
+    <h3>Line-delay hours by station and cause</h3>
+    <p class="small">Delay = cycle time above the station's target, plus equipment-fault and material-shortage downtime, over 90 days.</p>
+    <div class="legend" id="delayLegend"></div>
+    <div id="delayBars"></div>
+  </div>
+</div>
+<nav class="scroll" aria-label="Sections">
+  <a href="#control">Control charts</a><a href="#pareto">Defect Pareto</a><a href="#fpy">First-pass yield</a>
+  <a href="#reorder">Reorder alerts</a><a href="#suppliers">Suppliers</a><a href="#whatif">What-if</a><a href="#stations">Station table</a><a href="#method">Method</a>
+</nav>
+
+<section class="band" id="control"><div class="wrap">
+  <h2>Cycle-time control chart</h2>
+  <p class="lede">Hourly average cycle time (X-bar) per station. Limits come from the first 14 days. Points outside them are marked.</p>
+  <div class="chips" id="stChips" role="group" aria-label="Station"></div>
+  <div class="grid2">
+    <div>
+      <svg id="cc" height="300" role="img" aria-label="Control chart"></svg>
+      <h3 style="margin-top:22px">Rolling 500-unit standard deviation (seconds)</h3>
+      <svg id="roll" height="140" role="img" aria-label="Rolling standard deviation"></svg>
+    </div>
+    <div id="ccStats"></div>
+  </div>
+</div></section>
+
+<section class="band" id="pareto"><div class="wrap">
+  <h2 id="paretoTitle">Defect causes, Pareto</h2>
+  <p class="lede">First-attempt inspection failures by defect code. Dark bars are the vital few that make up the first 80%.</p>
+  <div class="chips" id="shChips" role="group" aria-label="Shift"></div>
+  <div id="paretoRows"></div>
+</div></section>
+
+<section class="band" id="fpy"><div class="wrap">
+  <h2 id="fpyTitle">First-pass yield</h2>
+  <p class="lede">Share of units that pass each inspection on the first try, by the shift that did the inspected work.</p>
+  <div class="grid2">
+    <div class="scroll"><table class="stack" id="fpyTable"></table></div>
+    <div id="fpyStats"></div>
+  </div>
+  <h3 style="margin-top:28px">Supplier batches with abnormal defect rates</h3>
+  <p class="small">Batch defect rate (defects linked to that component) against the component average; flagged at z ≥ 3 with 100+ units.</p>
+  <div class="scroll"><table class="stack" id="batchTable"></table></div>
+</div></section>
+
+<section class="band" id="reorder"><div class="wrap">
+  <h2 id="reorderTitle">Reorder-point alerts</h2>
+  <p class="lede">Stock position on the last day. The recommended reorder point uses observed demand and actual supplier lead times at a 95% service level. Current points use the quoted lead time.</p>
+  <div class="chips" id="alChips" role="group" aria-label="Alert status"></div>
+  <div class="scroll"><table class="stack" id="alertTable"></table></div>
+</div></section>
+
+<section class="band" id="suppliers"><div class="wrap">
+  <h2 id="supTitle">Suppliers deliver later than quoted</h2>
+  <p class="lede">Quoted lead time (hollow dot) against the actual average (filled dot), with the line running to the 90th percentile.</p>
+  <div class="legend"><span><i style="border:2px solid var(--ink);border-radius:50%"></i>Quoted</span><span><i style="background:var(--s2);border-radius:50%"></i>Actual mean</span><span><i style="background:var(--ink2);height:2px"></i>to 90th percentile</span></div>
+  <div id="dots"></div>
+  <h3 style="margin-top:28px">Daily line-stop hours</h3>
+  <div class="legend"><span><i style="background:var(--s1)"></i>Equipment fault</span><span><i style="background:var(--s2)"></i>Material shortage</span></div>
+  <div class="cols" id="dailyCols" role="img" aria-label="Daily line-stop hours"></div>
+  <div class="small" id="dailyAxis" style="display:flex;justify-content:space-between"></div>
+</div></section>
+
+<section class="band" id="whatif"><div class="wrap">
+  <h2 id="wiTitle">What-if: reorder on actual lead times</h2>
+  <p class="lede">Out-of-sample replay. Reorder points are estimated on days 1–45 and switched on for days 46–90. Both policies face the same lead times and delays. Each row is a service level: the blue bar is the cut in stockout downtime and the orange bar is the rise in average inventory value.</p>
+  <div class="legend"><span><i style="background:var(--s1)"></i>Stockout downtime cut</span><span><i style="background:var(--s2)"></i>Inventory value added</span></div>
+  <div id="wiRows"></div>
+  <p class="small" id="wiNote"></p>
+  <div id="mc"></div>
+</div></section>
+
+<section class="band" id="stations"><div class="wrap">
+  <h2>Station table</h2>
+  <div class="scroll"><table id="kpiTable"></table></div>
+</div></section>
+
+<section class="band" id="method"><div class="wrap">
+  <h2>Method and checks</h2>
+  <p>All data is synthetic: 90 days of a 24/7 line, three 8-hour shifts, one unit released every ~155 s. Ten tables are loaded into DuckDB. Every figure on this page comes from the SQL queries in <code>sql/</code> (CTEs and window functions) or from the replay in <code>src/whatif_reorder.py</code>.</p>
+  <p>The simulator plants known problems. A validation script checks that the analysis finds them without reading the hidden parameters:</p>
+  <ul id="valList"></ul>
+  <details><summary>Use your own data</summary>
+  <p>Replace the Parquet files in <code>data/raw/</code> with your own extracts in the same columns (see <code>sql/00_schema.sql</code>), then rebuild:</p>
+  <pre>python src/build_db.py data/raw data/assembly.duckdb outputs
+python src/build_dashboard.py outputs dashboard</pre></details>
+</div></section>
+<div id="tip" role="tooltip"></div>
+
+<script>
+{
+const D = /*__DATA__*/null;
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (v, d = 1) => (v * 100).toFixed(d) + '%';
+const f0 = v => Math.round(v).toLocaleString('en-US');
+const f1 = v => (+v).toFixed(1);
+const name = {}; D.kpis.forEach(k => name[k.station_id] = k.station_name);
+
+/* tooltip: any element with data-tip */
+const tip = $('tip');
+const showTip = (html, x, y) => { tip.innerHTML = html; tip.style.opacity = 1;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(x + 14, innerWidth - w - 8) + 'px'; tip.style.top = Math.max(8, y - h - 12) + 'px'; };
+const hideTip = () => tip.style.opacity = 0;
+document.addEventListener('mouseover', e => { const t = e.target.closest('[data-tip]'); if (t) showTip(t.dataset.tip, e.clientX, e.clientY); });
+document.addEventListener('mousemove', e => { const t = e.target.closest('[data-tip]'); if (t) showTip(t.dataset.tip, e.clientX, e.clientY); });
+document.addEventListener('mouseout', e => { if (e.target.closest('[data-tip]')) hideTip(); });
+
+/* ---------- hero ---------- */
+const dl = D.delay, top2 = dl.slice(0, 2), share = top2[0].share_of_delay + top2[1].share_of_delay;
+const short = n => n.split(/ &| \(|\./)[0];
+$('headline').textContent = `${short(top2[0].station_name)} and ${short(top2[1].station_name)} are the bottlenecks`;
+$('bigShare').textContent = pct(share, 0);
+const unitFpy = D.fpy.find(r => r.dimension === 'Overall (unit)').fpy;
+const totShort = D.stockouts.reduce((a, r) => a + r.shortage_h, 0);
+const sweep = D.whatif.service_level_sweep, z0 = sweep.find(r => r.z === 0), z95 = sweep.find(r => Math.abs(r.z - 1.645) < 1e-6);
+const figs = [
+  [f0(D.kpis[0].units), 'units built over 90 days'],
+  [pct(unitFpy), 'first-pass yield, all inspections'],
+  [f0(totShort) + ' h', 'stockout downtime, current reorder policy'],
+  [pct(-z0.shortage_change_pct, 0), 'less stockout downtime from using actual lead times (projected)'],
+];
+$('figs').innerHTML = figs.map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+const causes = [['overrun_h', 'Cycle overrun', '--s1'], ['retry_h', 'Retry / re-test', '--s2'], ['fault_h', 'Equipment fault', '--s3'], ['shortage_h', 'Material shortage', '--s4']];
+$('delayLegend').innerHTML = causes.map(c => `<span><i style="background:var(${c[2]})"></i>${c[1]}</span>`).join('');
+const maxD = Math.max(...dl.map(r => r.total_delay_h));
+$('delayBars').innerHTML = dl.map((r, i) => `<div class="brow ${i < 2 ? 'top' : ''}">
+  <div class="lab">${esc(r.station_id)} ${esc(r.station_name)}</div>
+  <div class="track" style="width:${r.total_delay_h / maxD * 100}%">${causes.filter(c => r[c[0]] > 0.05).map(c =>
+    `<div class="seg" style="flex:${r[c[0]]};background:var(${c[2]})" data-tip="<b>${esc(r.station_id)} · ${c[1]}</b><br>${f1(r[c[0]])} h of ${f1(r.total_delay_h)} h"></div>`).join('')}</div>
+  <div class="val">${f0(r.total_delay_h)} h · ${pct(r.share_of_delay, 0)}</div></div>`).join('');
+
+/* ---------- control chart ---------- */
+const t0 = new Date(D.t0 + 'Z');
+const fmtH = h => { const d = new Date(t0.getTime() + h * 3600e3);
+  return d.toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'}) + ' ' + String(d.getUTCHours()).padStart(2, '0') + ':00'; };
+let st = 'S4';
+$('stChips').innerHTML = D.kpis.map(k => `<button id="st-${k.station_id}" data-st="${k.station_id}" aria-pressed="${k.station_id === st}">${k.station_id}</button>`).join('');
+$('stChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st = b.dataset.st;
+  $('stChips').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.st === st)); drawCC(); drawRoll(); ccStats(); });
+
+const cc = $('cc');
+function drawCC() {
+  const s = D.control[st], W = cc.clientWidth, H = 300, L = 44, R = 8, T = 10, B = 24;
+  const hmax = Math.max(...s.h), all = s.x.concat(s.ucl, s.lcl);
+  const y0 = Math.floor(Math.min(...all) / 10) * 10, y1 = Math.ceil(Math.max(...all) / 10) * 10;
+  const X = h => L + (h / hmax) * (W - L - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+  const path = a => a.map((v, i) => (i ? 'L' : 'M') + X(s.h[i]).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
+  let g = '';
+  for (let v = y0; v <= y1; v += (y1 - y0 > 80 ? 20 : 10)) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  for (let d = 0; d <= hmax / 24; d += 15) g += `<text x="${X(d * 24)}" y="${H - 6}" text-anchor="middle">${fmtH(d * 24).split(' ').slice(0, 2).join(' ')}</text>`;
+  g += `<path d="${path(s.ucl)}" fill="none" stroke="var(--ink2)" stroke-width="1" stroke-dasharray="3 3"/><path d="${path(s.lcl)}" fill="none" stroke="var(--ink2)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  g += `<line x1="${L}" x2="${W - R}" y1="${Y(s.c)}" y2="${Y(s.c)}" stroke="var(--ink)" stroke-width="1"/>`;
+  g += `<path d="${path(s.x)}" fill="none" stroke="var(--s1)" stroke-width="1.2"/>`;
+  g += s.ooc.map(i => `<circle cx="${X(s.h[i])}" cy="${Y(s.x[i])}" r="4" fill="var(--crit)" stroke="var(--bg)" stroke-width="2"/>`).join('');
+  g += `<text x="${W - R}" y="${Y(s.ucl[s.ucl.length - 1]) - 6}" text-anchor="end">UCL</text><text x="${W - R}" y="${Y(s.c) - 6}" text-anchor="end">centre ${f1(s.c)} s</text>`;
+  g += `<line id="cx" y1="${T}" y2="${H - B}" stroke="var(--ink2)" opacity="0"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="ccHit"/>`;
+  cc.innerHTML = g;
+  const hit = $('ccHit'), cx = $('cx');
+  hit.addEventListener('mousemove', e => { const r = cc.getBoundingClientRect(), h = (e.clientX - r.left - L) / (W - L - R) * hmax;
+    let lo = 0, hi = s.h.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (s.h[m] < h) lo = m + 1; else hi = m; }
+    const i = lo; cx.setAttribute('x1', X(s.h[i])); cx.setAttribute('x2', X(s.h[i])); cx.setAttribute('opacity', 1);
+    showTip(`<b>${esc(st)} · ${fmtH(s.h[i])}</b><br>X-bar ${f1(s.x[i])} s (n=${s.n[i]})<br>limits ${f1(s.lcl[i])}–${f1(s.ucl[i])} s${s.ooc.includes(i) ? '<br><b>Out of control</b>' : ''}`, e.clientX, e.clientY); });
+  hit.addEventListener('mouseleave', () => { cx.setAttribute('opacity', 0); hideTip(); });
+}
+const roll = $('roll');
+function drawRoll() {
+  const rs = D.rolling.filter(r => r.station_id === st), W = roll.clientWidth, H = 140, L = 44, R = 8, T = 8, B = 22;
+  const ymax = Math.ceil(Math.max(...D.rolling.map(r => r.roll_sd_sec)) / 10) * 10;
+  const X = i => L + i / (rs.length - 1) * (W - L - R), Y = v => T + (1 - v / ymax) * (H - T - B);
+  let g = '';
+  for (let v = 0; v <= ymax; v += ymax / 2) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  g += `<path d="${rs.map((r, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(r.roll_sd_sec).toFixed(1)).join('')}" fill="none" stroke="var(--s1)" stroke-width="2"/>`;
+  g += rs.map((r, i) => i % 15 === 0 ? `<text x="${X(i)}" y="${H - 4}" text-anchor="middle">${esc(r.day.slice(5))}</text>` : '').join('');
+  g += rs.map((r, i) => `<rect x="${X(i) - 4}" y="${T}" width="8" height="${H - T - B}" fill="transparent" data-tip="<b>${esc(st)} · ${esc(r.day)}</b><br>rolling SD ${f1(r.roll_sd_sec)} s · CV ${pct(r.roll_cv)}"/>`).join('');
+  roll.innerHTML = g;
+}
+function ccStats() {
+  const k = D.kpis.find(r => r.station_id === st), c = D.controlSummary.find(r => r.station_id === st);
+  const items = [[f1(k.mean_cycle_sec) + ' s', `mean cycle vs ${k.target_cycle_sec} s target`], [pct(k.cv_cycle), 'coefficient of variation'],
+    [pct(k.utilization), 'utilization'], [f0(k.mean_wait_sec / 60) + ' min', 'average queue wait in front'],
+    [pct(c.pct_hours_ooc), `hours out of control (night shift: ${pct(c.pct_ooc_shift_c)})`]];
+  $('ccStats').innerHTML = `<h3>${esc(st)} ${esc(name[st])}</h3>` + items.map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span class="small">${esc(s)}</span></div>`).join('');
+}
+const ccObs = new ResizeObserver(() => { drawCC(); drawRoll(); }); ccObs.observe(cc);
+ccStats();
+
+/* ---------- pareto ---------- */
+let sh = 'all';
+$('shChips').innerHTML = [['all', 'All shifts'], ['a', 'Shift A 06–14'], ['b', 'Shift B 14–22'], ['c', 'Shift C 22–06']].map(([k, l]) => `<button id="sh-${k}" data-sh="${k}" aria-pressed="${k === sh}">${l}</button>`).join('');
+$('shChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sh = b.dataset.sh;
+  $('shChips').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.sh === sh)); drawPareto(); });
+function drawPareto() {
+  const rows = D.pareto.map(r => ({...r, v: sh === 'all' ? r.defects : r['shift_' + sh]})).sort((a, b) => b.v - a.v);
+  const tot = rows.reduce((a, r) => a + r.v, 0), max = rows[0].v; let cum = 0, cutDone = false, html = '', nA = 0;
+  rows.forEach(r => { const before = cum; cum += r.v; const cls = before / tot < 0.8 ? 'A' : before / tot < 0.95 ? 'B' : 'C';
+    if (cls !== 'A' && !cutDone) { html += `<div class="cut">80% of defects above this line</div>`; cutDone = true; }
+    if (cls === 'A') nA++;
+    html += `<div class="prow c${cls}" data-tip="<b>${esc(r.defect_code)} ${esc(r.description)}</b><br>${esc(r.category)} · found at ${esc(r.detected_at_station)}<br>${f0(r.v)} defects, ${pct(r.v / tot)}"><div>${esc(r.description)} <span class="small">${esc(r.detected_at_station)}</span></div>
+      <div class="pbar" style="width:${r.v / max * 100}%"></div><div class="n">${f0(r.v)}</div><div class="c">${pct(cum / tot, 0)}</div></div>`; });
+  $('paretoRows').innerHTML = `<div class="prow small"><div>Defect (station)</div><div></div><div class="n">Count</div><div class="c">Cum.</div></div>` + html;
+  $('paretoTitle').textContent = `${nA} of ${rows.length} defect causes make up 80% of failures`;
+}
+drawPareto();
+
+/* ---------- FPY ---------- */
+const fs = D.fpyShift;
+const shifts = ['A', 'B', 'C'], stns = [...new Set(fs.map(r => r.station_id))];
+$('fpyTable').innerHTML = `<thead><tr><th>Inspection</th>${shifts.map(s => `<th class="n">Shift ${s}</th>`).join('')}<th class="n">Night vs avg.</th></tr></thead><tbody>` +
+  stns.map(sid => { const r = s => fs.find(x => x.station_id === sid && x.shift === s);
+    return `<tr><td>${esc(sid)} ${esc(name[sid])}</td>${shifts.map(s => `<td class="n ${s === 'C' ? 'hl' : ''}">${pct(r(s).fpy)}</td>`).join('')}<td class="n">${f1(r('C').lift_vs_station)}× defects</td></tr>`; }).join('') + '</tbody>';
+const fv = (d, m) => D.fpy.find(r => r.dimension === d && r.member === m).fpy;
+const worstLift = fs.reduce((a, r) => r.lift_vs_station > a.lift_vs_station ? r : a);
+$('fpyTitle').textContent = `Night shift work fails inspection ${f1(worstLift.lift_vs_station)}× as often at ${worstLift.station_id}`;
+$('fpyStats').innerHTML = [[pct(unitFpy), 'unit first-pass yield (all three inspections)'], [pct(fv('Release shift (unit)', 'A')), 'unit FPY, released on shift A'], [pct(fv('Release shift (unit)', 'C')), 'unit FPY, released on shift C']]
+  .map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span class="small">${esc(s)}</span></div>`).join('');
+$('batchTable').innerHTML = `<thead><tr><th>Batch</th><th>Component</th><th>Supplier</th><th class="n">Units</th><th class="n">Defect rate</th><th class="n">Component avg.</th><th class="n">Lift</th></tr></thead><tbody>` +
+  D.batches.map(b => `<tr><td>${esc(b.batch_id)}</td><td>${esc(b.component_name)}</td><td>${esc(b.supplier_name)}</td><td class="n">${f0(b.units)}</td><td class="n">${pct(b.defect_rate, 2)}</td><td class="n">${pct(b.component_rate, 2)}</td><td class="n">${f1(b.lift)}×</td></tr>`).join('') + '</tbody>';
+
+/* ---------- reorder alerts ---------- */
+const status = s => s.startsWith('CRITICAL') ? ['crit', '■ Critical', s.replace('CRITICAL: ', '')] : s === 'REORDER NOW' ? ['reorder', '▲ Reorder now', ''] : s === 'WATCH' ? ['watch', '● Watch', ''] : ['ok', '✓ OK', ''];
+let al = 'all';
+const nCrit = D.alerts.filter(a => a.alert_status.startsWith('CRITICAL')).length;
+$('reorderTitle').textContent = `${nCrit} of ${D.alerts.length} components will run out before stock arrives`;
+$('alChips').innerHTML = [['all', 'All'], ['crit', 'Critical'], ['reorder', 'Reorder now'], ['watch', 'Watch'], ['ok', 'OK']].map(([k, l]) => `<button id="al-${k}" data-al="${k}" aria-pressed="${k === al}">${l}</button>`).join('');
+$('alChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; al = b.dataset.al;
+  $('alChips').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.al === al)); drawAlerts(); });
+function drawAlerts() {
+  const rows = D.alerts.filter(a => al === 'all' || status(a.alert_status)[0] === al);
+  $('alertTable').innerHTML = `<thead><tr><th>Status</th><th>Component</th><th>Supplier</th><th class="n">On hand</th><th class="n">Days of cover</th><th class="n">Next receipt in</th><th class="n">Current ROP</th><th class="n">Recommended ROP</th><th class="n">Gap</th></tr></thead><tbody>` +
+    rows.map(a => { const [c, l, why] = status(a.alert_status);
+      return `<tr><td><span class="pill p-${c}">${l}</span>${why ? `<div class="small">${esc(why)}</div>` : ''}</td><td>${esc(a.component_id)} ${esc(a.component_name)}</td><td>${esc(a.supplier_id)}</td>
+      <td class="n">${f0(a.on_hand)}</td><td class="n">${f1(a.days_of_cover)}</td><td class="n">${a.days_to_next_receipt == null ? 'no open PO' : f0(a.days_to_next_receipt) + ' d'}</td>
+      <td class="n">${f0(a.current_rop)}</td><td class="n">${f0(a.recommended_rop)}</td><td class="n">+${f1(a.rop_gap_days)} d</td></tr>`; }).join('') + '</tbody>';
+}
+drawAlerts();
+
+/* ---------- suppliers ---------- */
+const lt = D.leadtime, lmax = 25;
+$('supTitle').textContent = `${lt.filter(r => r.mean_slip_days >= 1).length} of ${lt.length} suppliers deliver later than quoted`;
+$('dots').innerHTML = lt.map(r => `<div class="drow" data-tip="<b>${esc(r.supplier_name)}</b><br>quoted ${r.quoted_lead_time_days} d · actual ${f1(r.mean_actual_lt_days)} d (p90 ${f1(r.p90_actual_lt_days)} d)<br>late on ${pct(r.late_rate, 0)} of orders · ${r.expedites} expedites">
+  <div>${esc(r.supplier_name)} <span class="small">${esc(r.supplier_id)}</span></div>
+  <div class="dtrack"><div class="w" style="left:${Math.min(r.quoted_lead_time_days, r.mean_actual_lt_days) / lmax * 100}%;width:${(r.p90_actual_lt_days - Math.min(r.quoted_lead_time_days, r.mean_actual_lt_days)) / lmax * 100}%"></div>
+  <div class="q" style="left:${r.quoted_lead_time_days / lmax * 100}%"></div><div class="a" style="left:${r.mean_actual_lt_days / lmax * 100}%"></div></div>
+  <div class="val">${r.mean_slip_days >= 0 ? '+' : ''}${f1(r.mean_slip_days)} d</div></div>`).join('') +
+  `<div class="drow small"><div></div><div style="display:flex;justify-content:space-between"><span>0 days</span><span>${lmax / 2}</span><span>${lmax}</span></div><div class="val">slip</div></div>`;
+const dmax = Math.max(...D.daily.map(r => r.fault_h + r.shortage_h));
+$('dailyCols').innerHTML = D.daily.map(r => `<div data-tip="<b>${esc(r.day)}</b><br>fault ${f1(r.fault_h)} h · shortage ${f1(r.shortage_h)} h<br>${f0(r.units_completed)} units completed">
+  <span style="height:${r.shortage_h / dmax * 118}px;background:var(--s2)"></span><span style="height:${r.fault_h / dmax * 118}px;background:var(--s1)"></span></div>`).join('');
+$('dailyAxis').innerHTML = `<span>${esc(D.daily[0].day)}</span><span>peak ${f1(dmax)} h in a day</span><span>${esc(D.daily[D.daily.length - 1].day)}</span>`;
+
+/* ---------- what-if ---------- */
+const wmax = Math.max(...sweep.map(r => Math.max(-r.shortage_change_pct, r.inventory_change_pct)));
+$('wiRows').innerHTML = sweep.map(r => `<div class="wrow ${r.z === 0 || Math.abs(r.z - 1.645) < 1e-6 ? 'pick' : ''}" data-tip="<b>${pct(r.service_level, 0)} service level (z=${r.z})</b><br>stockout downtime ${f1(r.shortage_h)} h · ${pct(r.shortage_change_pct, 0)}<br>avg. inventory $${f0(r.avg_inventory_usd)} · +${pct(r.inventory_change_pct, 0)}">
+  <div>${r.z === 0 ? 'Mean LT only' : pct(r.service_level, 0) + ' SL'}</div>
+  <div class="wbars"><div style="width:${-r.shortage_change_pct / wmax * 100}%;background:var(--s1)"></div><div style="width:${r.inventory_change_pct / wmax * 100}%;background:var(--s2)"></div>
+  <span class="small">−${pct(-r.shortage_change_pct, 0)} downtime · +${pct(r.inventory_change_pct, 0)} inventory</span></div></div>`).join('');
+$('wiTitle').textContent = `Using actual lead times cuts stockout downtime ${pct(-z0.shortage_change_pct, 0)}; a 95% buffer cuts it ${pct(-z95.shortage_change_pct, 0)}`;
+const ins = D.whatif.in_sample_full_90_days;
+$('wiNote').textContent = `Highlighted rows: "Mean LT only" sets reorder points from the actual mean lead time with no extra buffer. 95% SL is the setting used in the alert table. In-sample (fitted and scored on all 90 days) the 95% policy cuts downtime ${pct(-ins.shortage_change_pct, 0)}. That overstates the gain, which is why the out-of-sample numbers lead. The replay counts component shortage time. Shortages that overlap at one station count twice, so these are projections, not measured savings.`;
+
+/* ---------- Monte Carlo robustness ---------- */
+const M = D.montecarlo;
+if (M) {
+  const items = [
+    [pct(M.top2_share.median, 0), `of line delay from S4 + S7; 95% of runs ${pct(M.top2_share.p2_5, 0)}–${pct(M.top2_share.p97_5, 0)}. Same two stations in ${pct(M.bottlenecks_found_rate, 0)} of runs.`],
+    ['−' + pct(-M.shortage_change_z0.median, 0), `stockout downtime, actual mean lead times; 95% of runs ${pct(M.shortage_change_z0.p2_5, 0)} to ${M.shortage_change_z0.p97_5 > 0 ? '+' : ''}${pct(M.shortage_change_z0.p97_5, 0)}. Helps in ${pct(M.reorder_helps_rate_z0, 0)} of runs.`],
+    ['−' + pct(-M.shortage_change_z1_645.median, 0), `stockout downtime at 95% service level; 95% of runs ${pct(M.shortage_change_z1_645.p2_5, 0)} to ${pct(M.shortage_change_z1_645.p97_5, 0)}, for +${pct(M.inventory_change_z1_645.median, 0)} inventory.`],
+  ];
+  $('mc').innerHTML = `<h3 style="margin-top:28px">Does it hold up? ${f0(M.replications)} simulated quarters</h3>
+    <p class="small">The whole pipeline was rerun on ${f0(M.replications)} independently drawn 90-day worlds (new cycle times, faults, lead times and batch quality, same planted structure), ${M.workers} in parallel on CPU cores. The numbers above come from one of them.</p>
+    <div class="figs" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${items.map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span class="small">${esc(s)}</span></div>`).join('')}</div>`;
+}
+
+/* ---------- station table ---------- */
+$('kpiTable').innerHTML = `<thead><tr><th>Station</th><th class="n">Target s</th><th class="n">Mean s</th><th class="n">SD s</th><th class="n">p95 s</th><th class="n">Retry</th><th class="n">Utilization</th><th class="n">Avg wait min</th><th class="n">Downtime h</th></tr></thead><tbody>` +
+  D.kpis.map(k => `<tr${k.utilization_rank <= 2 ? ' class="hl"' : ''}><td>${esc(k.station_id)} ${esc(k.station_name)}</td><td class="n">${k.target_cycle_sec}</td><td class="n">${f1(k.mean_cycle_sec)}</td><td class="n">${f1(k.sd_cycle_sec)}</td><td class="n">${f1(k.p95_cycle_sec)}</td><td class="n">${pct(k.retry_rate)}</td><td class="n">${pct(k.utilization)}</td><td class="n">${f1(k.mean_wait_sec / 60)}</td><td class="n">${f1(k.downtime_h)}</td></tr>`).join('') + '</tbody>';
+
+/* ---------- validation ---------- */
+const v = D.validation;
+$('valList').innerHTML = [
+  `Bottlenecks: planted ${v.bottlenecks.planted.join(', ')}, found ${v.bottlenecks.found_top2_delay.join(', ')} ${v.bottlenecks.ok ? '(match)' : '(MISMATCH)'}`,
+  `Late suppliers: planted ${v.late_suppliers.planted.join(', ')}, found ${v.late_suppliers.found_slip_ge_1day.join(', ')} ${v.late_suppliers.ok ? '(match)' : '(MISMATCH)'}`,
+  `Bad supplier batches: ${v.bad_batches.true_positives} of ${v.bad_batches.truly_bad} found (recall ${pct(v.bad_batches.recall, 0)}), precision ${pct(v.bad_batches.precision, 0)} of ${v.bad_batches.flagged} flagged`,
+  `Night shift has the lowest first-pass yield: ${v.night_shift.ok ? 'yes' : 'no'}`,
+].map(t => `<li>${esc(t)}</li>`).join('');
+}
+</script>
+</body>
+</html>

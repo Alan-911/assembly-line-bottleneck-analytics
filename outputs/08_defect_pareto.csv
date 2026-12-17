@@ -1,0 +1,15 @@
+defect_code,description,category,detected_at_station,defects,shift_a,shift_b,shift_c,pareto_rank,pct,cumulative_pct,pareto_class
+D-SB,Solder bridge,Soldering,S3,957,270,336,351,1,0.15854870775347912,0.15854870775347912,A (vital few)
+D-FW,Firmware checksum failure,Firmware,S7,746,182,164,400,2,0.12359178263750828,0.28214049039098743,A (vital few)
+D-BV,Battery voltage out of range,Power,S7,640,159,207,274,3,0.10603048376408217,0.38817097415506957,A (vital few)
+D-MT,Motor torque below spec,Electromech,S7,630,175,191,264,4,0.10437375745526839,0.49254473161033796,A (vital few)
+D-CS,Cosmetic scratch / dent,Cosmetic,S8,542,141,162,239,5,0.08979456593770709,0.582339297548045,A (vital few)
+D-CN,Connector not seated,Assembly,S7,410,102,139,169,6,0.06792577866136515,0.6502650762094102,A (vital few)
+D-MC,Missing / wrong component,Placement,S3,403,118,134,151,7,0.0667660702451955,0.7170311464546058,A (vital few)
+D-LF,Loose fastener,Assembly,S8,382,113,114,155,8,0.06328694499668655,0.7803180914512923,A (vital few)
+D-SC,Sensor calibration drift,Calibration,S7,364,100,117,147,9,0.060304837640821736,0.840622929092114,A (vital few)
+D-BM,BMS comms fault,Power,S7,321,93,93,135,10,0.053180914512922464,0.8938038436050364,B
+D-TS,Tombstoned passive,Soldering,S3,219,59,75,85,11,0.03628230616302187,0.9300861497680584,B
+D-LB,Label misprint,Packaging,S8,179,42,41,96,12,0.029655400927766733,0.959741550695825,B
+D-MA,Misaligned IMU/GNSS module,Placement,S3,127,50,48,29,13,0.021040424121935058,0.9807819748177601,C
+D-PK,Packaging damage,Packaging,S8,116,26,36,54,14,0.019218025182239893,1.0,C

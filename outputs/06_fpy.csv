@@ -1,0 +1,14 @@
+dimension,member,n,fpy
+Inspection station,S3,50167,0.9659935814379971
+Inspection station,S7,50167,0.9379871230091494
+Inspection station,S8,50167,0.9757011581318397
+Overall (unit),All units,50167,0.8838080810094285
+Product variant (unit),ZX-200,30027,0.8838711826023246
+Product variant (unit),ZX-200P,20140,0.8837140019860973
+Release shift (unit),A,16718,0.9116521114965905
+Release shift (unit),B,16728,0.8747608799617408
+Release shift (unit),C,16721,0.8650200346869207
+Rolled throughput yield,Product of S3 x S7 x S8,50167,0.8840726138402282
+Shift (work inspected),A,53197,0.9693591743895332
+Shift (work inspected),B,52982,0.9649503604997924
+Shift (work inspected),C,44322,0.9424890573530076

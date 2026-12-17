@@ -1,0 +1,25 @@
+loaded stations                       8
+loaded suppliers                      6
+loaded components                    12
+loaded defect_codes                  14
+loaded units                     50,167
+loaded assembly_logs            401,336
+loaded supplier_batches             172
+loaded component_inventory        1,080
+loaded unit_component_trace     602,004
+loaded quality_inspections      157,138
+load 15.5s; server 170012
+OK    01_station_kpis                     8 rows  0.21s 
+OK    02_rolling_cycle_variance         728 rows 11.45s 
+OK    03_control_chart               16,828 rows  0.29s 
+OK    04_control_summary                  8 rows  0.13s 
+OK    05_line_delay_attribution           8 rows  0.06s 
+OK    06_fpy                             13 rows  0.71s 
+OK    07_fpy_shift_station                9 rows  0.50s 
+OK    08_defect_pareto                   14 rows  0.04s 
+OK    09_supplier_batch_quality         165 rows  0.87s 
+OK    10_supplier_lead_time               6 rows  0.02s 
+OK    11_reorder_alerts                  12 rows  0.03s 
+OK    12_stockout_impact                 12 rows  0.02s 
+OK    13_daily_trend                     91 rows  0.12s 
+ALL MATCH

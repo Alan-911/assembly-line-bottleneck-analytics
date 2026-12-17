@@ -1,0 +1,43 @@
+{
+  "bottlenecks": {
+    "planted": [
+      "S4",
+      "S7"
+    ],
+    "found_top2_delay": [
+      "S4",
+      "S7"
+    ],
+    "ok": true,
+    "top2_share_of_delay": 0.5226020373194868
+  },
+  "late_suppliers": {
+    "planted": [
+      "SUP-02",
+      "SUP-04",
+      "SUP-05"
+    ],
+    "found_slip_ge_1day": [
+      "SUP-02",
+      "SUP-04",
+      "SUP-05"
+    ],
+    "ok": true
+  },
+  "bad_batches": {
+    "eligible_batches": 165,
+    "truly_bad": 9,
+    "flagged": 15,
+    "true_positives": 7,
+    "precision": 0.4666666666666667,
+    "recall": 0.7777777777777778
+  },
+  "night_shift": {
+    "fpy_by_shift": {
+      "A": 0.9694,
+      "B": 0.965,
+      "C": 0.9425
+    },
+    "ok": true
+  }
+}
