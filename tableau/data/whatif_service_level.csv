@@ -1,0 +1,15 @@
+z,service_level,policy,metric,value,shortage_h,avg_inventory_usd
+0.0,0.5,Mean lead time only,Stockout downtime change,-0.201949,79.97,1853830.882222
+0.5,0.691,69% service level,Stockout downtime change,-0.276312,72.518333,1986535.526667
+0.84,0.8,80% service level,Stockout downtime change,-0.443384,55.776667,2064773.477778
+1.28,0.9,90% service level,Stockout downtime change,-0.479642,52.143333,2215798.388889
+1.645,0.95,95% service level,Stockout downtime change,-0.624842,37.593333,2339712.631111
+2.05,0.98,98% service level,Stockout downtime change,-0.719463,28.111667,2476908.422222
+2.33,0.99,99% service level,Stockout downtime change,-0.719796,28.078333,2629204.622222
+0.0,0.5,Mean lead time only,Inventory value change,0.240459,79.97,1853830.882222
+0.5,0.691,69% service level,Inventory value change,0.329256,72.518333,1986535.526667
+0.84,0.8,80% service level,Inventory value change,0.381608,55.776667,2064773.477778
+1.28,0.9,90% service level,Inventory value change,0.482663,52.143333,2215798.388889
+1.645,0.95,95% service level,Inventory value change,0.565578,37.593333,2339712.631111
+2.05,0.98,98% service level,Inventory value change,0.657381,28.111667,2476908.422222
+2.33,0.99,99% service level,Inventory value change,0.759287,28.078333,2629204.622222

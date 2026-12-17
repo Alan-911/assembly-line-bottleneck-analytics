@@ -1,0 +1,7 @@
+supplier_id,supplier_name,country,quoted_lead_time_days,purchase_orders,received_orders,mean_actual_lt_days,sd_actual_lt_days,p90_actual_lt_days,mean_slip_days,late_rate,mean_order_interval_days,expedites
+SUP-02,Lumen Circuit Co.,MY,14,15,13,19.923077,4.424582,23.8,5.923077,0.846154,17.0,34
+SUP-04,Torvex Motion,KR,12,10,8,15.625,3.420004,19.6,3.625,0.75,17.5,18
+SUP-05,Voltaic Cell Works,US,9,15,13,10.769231,2.74329,14.6,1.769231,0.692308,12.538462,18
+SUP-03,Harbor Harness,MX,7,8,8,7.25,1.035098,8.0,0.25,0.5,10.714286,4
+SUP-06,Northfold Packaging,US,4,18,18,4.222222,0.732084,5.0,0.222222,0.277778,9.375,6
+SUP-01,Kestrel Metals,CN,10,10,9,10.111111,1.054093,11.0,0.111111,0.444444,17.125,4

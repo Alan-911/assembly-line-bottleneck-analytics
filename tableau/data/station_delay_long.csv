@@ -1,0 +1,33 @@
+station_id,station,delay_rank,cause_order,cause,delay_hours,total_delay_h,share_of_delay
+S4,S4 Firmware Flash & Provision,1,1,Cycle overrun,149.961033,308.913042,0.284968
+S4,S4 Firmware Flash & Provision,1,2,Retry / re-test,112.960664,308.913042,0.284968
+S4,S4 Firmware Flash & Provision,1,3,Equipment fault,45.991344,308.913042,0.284968
+S4,S4 Firmware Flash & Provision,1,4,Material shortage,0.0,308.913042,0.284968
+S7,S7 Functional Test & Calib.,2,1,Cycle overrun,106.440731,257.602561,0.237634
+S7,S7 Functional Test & Calib.,2,2,Retry / re-test,102.272581,257.602561,0.237634
+S7,S7 Functional Test & Calib.,2,3,Equipment fault,48.88925,257.602561,0.237634
+S7,S7 Functional Test & Calib.,2,4,Material shortage,0.0,257.602561,0.237634
+S5,S5 Motor & ESC Assembly,3,1,Cycle overrun,79.034256,118.732,0.109528
+S5,S5 Motor & ESC Assembly,3,2,Retry / re-test,0.0,118.732,0.109528
+S5,S5 Motor & ESC Assembly,3,3,Equipment fault,4.493672,118.732,0.109528
+S5,S5 Motor & ESC Assembly,3,4,Material shortage,35.204072,118.732,0.109528
+S3,S3 PCB Mount & AOI,4,1,Cycle overrun,54.577581,113.608533,0.104802
+S3,S3 PCB Mount & AOI,4,2,Retry / re-test,0.0,113.608533,0.104802
+S3,S3 PCB Mount & AOI,4,3,Equipment fault,9.089481,113.608533,0.104802
+S3,S3 PCB Mount & AOI,4,4,Material shortage,49.941472,113.608533,0.104802
+S2,S2 Wiring Harness Install,5,1,Cycle overrun,90.054511,105.988497,0.097773
+S2,S2 Wiring Harness Install,5,2,Retry / re-test,0.0,105.988497,0.097773
+S2,S2 Wiring Harness Install,5,3,Equipment fault,7.036183,105.988497,0.097773
+S2,S2 Wiring Harness Install,5,4,Material shortage,8.897803,105.988497,0.097773
+S6,S6 Battery & BMS Integration,6,1,Cycle overrun,50.074483,97.125697,0.089597
+S6,S6 Battery & BMS Integration,6,2,Retry / re-test,0.0,97.125697,0.089597
+S6,S6 Battery & BMS Integration,6,3,Equipment fault,5.235733,97.125697,0.089597
+S6,S6 Battery & BMS Integration,6,4,Material shortage,41.815481,97.125697,0.089597
+S1,S1 Chassis Prep,7,1,Cycle overrun,33.884919,50.712233,0.046781
+S1,S1 Chassis Prep,7,2,Retry / re-test,0.0,50.712233,0.046781
+S1,S1 Chassis Prep,7,3,Equipment fault,8.125964,50.712233,0.046781
+S1,S1 Chassis Prep,7,4,Material shortage,8.70135,50.712233,0.046781
+S8,S8 Final QC & Pack,8,1,Cycle overrun,21.398658,31.346128,0.028916
+S8,S8 Final QC & Pack,8,2,Retry / re-test,0.0,31.346128,0.028916
+S8,S8 Final QC & Pack,8,3,Equipment fault,5.801383,31.346128,0.028916
+S8,S8 Final QC & Pack,8,4,Material shortage,4.146086,31.346128,0.028916

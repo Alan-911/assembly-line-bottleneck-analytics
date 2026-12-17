@@ -11,3 +11,4 @@ cd src
 ../$PY validate.py ../data/assembly.duckdb ../outputs
 [ "${SKIP_MC:-0}" = 1 ] || ../$PY monte_carlo.py ../outputs "${MC_REPS:-1000}"   # ~3 min on 15 cores
 ../$PY build_dashboard.py ../outputs ../dashboard
+../$PY build_tableau_package.py ../data/assembly.duckdb ../outputs ../tableau/data

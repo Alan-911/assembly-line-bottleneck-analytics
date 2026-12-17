@@ -84,7 +84,7 @@ How the line is simulated: one unit is released every ~155 s and flows through 8
 - a supplier lead-time dot plot and daily stop hours
 - the what-if trade-off curve
 
-For Tableau Public or Power BI, load the CSVs in `outputs/`. Each one is the result set of the SQL file with the same name.
+**Tableau Public:** `tableau/data/` holds 14 flat, Tableau-ready extracts (row-level inspections, unit FPY, purchase orders and daily inventory, so filters and table calculations work in Tableau). [`tableau/BUILD_GUIDE.md`](tableau/BUILD_GUIDE.md) walks through three dashboards sheet by sheet, with the exact calculated fields and the number each sheet should show. The CSVs in `outputs/` are the raw result sets of the SQL files, for Power BI or other tools.
 
 ## Run it
 
